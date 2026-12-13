@@ -9,7 +9,13 @@ import { esDictionary } from '@/data/i18n/es';
 import { enDictionary } from '@/data/i18n/en';
 import { getDemoCaseData } from '@/data/demo-case';
 import { DEMO_RECOMMENDED_MODULES, RESCUE_MODULES } from '@/data/modules';
-import type { Locale, ModuleId } from '@/types/vibeshield';
+import type {
+  FindingCategory,
+  FindingSeverity,
+  Locale,
+  ModuleId,
+  ScanErrorCode,
+} from '@/types/vibeshield';
 
 function collectShapeAndCheckNonEmptyStrings(
   value: unknown,
@@ -94,6 +100,40 @@ describe('i18n dictionaries integrity', () => {
         expect(mod.description.trim().length).toBeGreaterThan(0);
         expect(mod.deliverables.length).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it('includes complete live scanner copy, severities, categories and error codes in es and en', () => {
+    const severities: FindingSeverity[] = ['critical', 'high', 'medium', 'low', 'pass'];
+    const categories: FindingCategory[] = [
+      'headers',
+      'source_maps',
+      'secrets',
+      'cookies',
+      'security_txt',
+    ];
+    const errorCodes: ScanErrorCode[] = [
+      'INVALID_URL',
+      'INVALID_PROTOCOL',
+      'SSRF_BLOCKED',
+      'DNS_RESOLUTION_FAILED',
+      'TOO_MANY_REDIRECTS',
+      'UPSTREAM_TIMEOUT',
+      'UPSTREAM_UNREACHABLE',
+      'RATE_LIMITED',
+      'INVALID_REQUEST',
+    ];
+
+    for (const locale of ['es', 'en'] as const satisfies readonly Locale[]) {
+      const dict = getDictionary(locale);
+      expect(dict.nav.liveScanner.trim().length).toBeGreaterThan(0);
+      expect(dict.hero.scanCta.trim().length).toBeGreaterThan(0);
+      expect(dict.footer.links.scan.trim().length).toBeGreaterThan(0);
+      expect(Object.keys(dict.scan.severities).sort()).toEqual([...severities].sort());
+      expect(Object.keys(dict.scan.categories).sort()).toEqual([...categories].sort());
+      expect(Object.keys(dict.scan.errors).sort()).toEqual([...errorCodes].sort());
+      expect(dict.scan.expressSprint.priceBadge).toContain('500');
+      expect(dict.scan.expressSprint.guarantees.length).toBeGreaterThanOrEqual(2);
     }
   });
 });

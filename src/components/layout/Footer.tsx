@@ -18,10 +18,16 @@ export function Footer() {
 
   const homeHref = `/?lang=${locale}`;
   const demoHref = `/demo?lang=${locale}`;
-  const isDemoPage = pathname === '/demo' || pathname?.startsWith('/demo/');
-  const calculatorHref = isDemoPage
+  const scanHref = `/scan?lang=${locale}`;
+  const isSecondaryPage =
+    pathname === '/demo' ||
+    pathname?.startsWith('/demo/') ||
+    pathname === '/scan' ||
+    pathname?.startsWith('/scan/');
+  const calculatorHref = isSecondaryPage
     ? `/?lang=${locale}#calculator`
     : '#calculator';
+  const diagnosticHref = `/?lang=${locale}&diagnostic=1#calculator`;
 
   return (
     <footer className="bg-navy-pinstripe ice-shimmer-top text-white">
@@ -49,9 +55,9 @@ export function Footer() {
             </p>
           </div>
 
-          {isDemoPage ? (
+          {isSecondaryPage ? (
             <Link
-              href={calculatorHref}
+              href={diagnosticHref}
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#EEF5FF] px-6 py-3.5 text-sm font-semibold text-[#0E2244] transition-all hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
             >
               <span>{dict.nav.diagnosticCta}</span>
@@ -101,8 +107,9 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5 text-sm">
                 {[
                   { label: dict.footer.links.home, href: homeHref, isRoute: true },
-                  { label: dict.footer.links.calculator, href: calculatorHref, isRoute: false },
+                  { label: dict.footer.links.calculator, href: calculatorHref, isRoute: isSecondaryPage },
                   { label: dict.footer.links.demo, href: demoHref, isRoute: true },
+                  { label: dict.footer.links.scan, href: scanHref, isRoute: true },
                 ].map((item) => (
                   <li key={item.label}>
                     {item.isRoute ? (

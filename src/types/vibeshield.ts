@@ -71,8 +71,105 @@ export interface SiteConfig {
   readonly siteUrl: string;
   readonly contactEmail: string;
   readonly bookingUrl: string | null;
+  readonly expressCheckoutUrl: string | null;
   readonly defaultLocale: Locale;
 }
+
+export type FindingSeverity = 'critical' | 'high' | 'medium' | 'low' | 'pass';
+
+export type FindingCategory =
+  | 'headers'
+  | 'source_maps'
+  | 'secrets'
+  | 'cookies'
+  | 'security_txt';
+
+export type ScanCheckId =
+  | 'header-csp'
+  | 'header-hsts'
+  | 'header-frame'
+  | 'header-nosniff'
+  | 'header-referrer'
+  | 'header-permissions'
+  | 'source-maps'
+  | 'exposed-secret'
+  | 'secrets-clean'
+  | 'supabase-anon-exposure'
+  | 'cookie-hygiene'
+  | 'security-txt';
+
+export type ScanGrade = 'A' | 'B' | 'C' | 'D' | 'F';
+
+export interface ScanFinding {
+  readonly id: string;
+  readonly checkId: ScanCheckId;
+  readonly category: FindingCategory;
+  readonly severity: FindingSeverity;
+  readonly title: string;
+  readonly description: string;
+  readonly evidence: string | null;
+  readonly recommendation: string;
+  readonly scoreDeduction: number;
+}
+
+export interface ScanHeaderSummary {
+  readonly name: string;
+  readonly present: boolean;
+  readonly value: string | null;
+}
+
+export interface ScanSeverityCounts {
+  readonly critical: number;
+  readonly high: number;
+  readonly medium: number;
+  readonly low: number;
+  readonly pass: number;
+}
+
+export interface ScanReport {
+  readonly targetUrl: string;
+  readonly finalUrl: string;
+  readonly scannedAt: string;
+  readonly durationMs: number;
+  readonly httpStatus: number;
+  readonly redirectCount: number;
+  readonly score: number;
+  readonly grade: ScanGrade;
+  readonly severityCounts: ScanSeverityCounts;
+  readonly findings: readonly ScanFinding[];
+  readonly inspectedBundles: readonly string[];
+  readonly headers: readonly ScanHeaderSummary[];
+  readonly securityTxtFound: boolean;
+}
+
+export type ScanErrorCode =
+  | 'INVALID_URL'
+  | 'INVALID_PROTOCOL'
+  | 'SSRF_BLOCKED'
+  | 'DNS_RESOLUTION_FAILED'
+  | 'TOO_MANY_REDIRECTS'
+  | 'UPSTREAM_TIMEOUT'
+  | 'UPSTREAM_UNREACHABLE'
+  | 'RATE_LIMITED'
+  | 'INVALID_REQUEST';
+
+export interface ScanRequestPayload {
+  readonly url: string;
+  readonly locale?: Locale;
+}
+
+export type ScanApiResponse =
+  | {
+      readonly ok: true;
+      readonly report: ScanReport;
+    }
+  | {
+      readonly ok: false;
+      readonly error: {
+        readonly code: ScanErrorCode;
+        readonly message: string;
+      };
+    };
 
 export interface Dictionary {
   readonly meta: {
@@ -80,11 +177,14 @@ export interface Dictionary {
     readonly homeDescription: string;
     readonly demoTitle: string;
     readonly demoDescription: string;
+    readonly scanTitle: string;
+    readonly scanDescription: string;
   };
   readonly nav: {
     readonly howItWorks: string;
     readonly calculator: string;
     readonly demoXray: string;
+    readonly liveScanner: string;
     readonly diagnosticCta: string;
     readonly demoBreadcrumbRoot: string;
     readonly demoBreadcrumbSection: string;
@@ -98,6 +198,7 @@ export interface Dictionary {
     readonly subtitle: string;
     readonly primaryCta: string;
     readonly secondaryCta: string;
+    readonly scanCta: string;
     readonly pipelineCard: {
       readonly title: string;
       readonly branch: string;
@@ -225,9 +326,62 @@ export interface Dictionary {
     readonly links: {
       readonly home: string;
       readonly demo: string;
+      readonly scan: string;
       readonly calculator: string;
       readonly contact: string;
     };
+  };
+  readonly scan: {
+    readonly eyebrow: string;
+    readonly title: string;
+    readonly subtitle: string;
+    readonly inputLabel: string;
+    readonly inputPlaceholder: string;
+    readonly submitButton: string;
+    readonly scanningButton: string;
+    readonly legalNote: string;
+    readonly loadingSteps: readonly string[];
+    readonly scoreCard: {
+      readonly heading: string;
+      readonly scoreLabel: string;
+      readonly gradeLabel: string;
+      readonly finalUrlLabel: string;
+      readonly statusLabel: string;
+      readonly redirectsLabel: string;
+      readonly bundlesLabel: string;
+      readonly durationLabel: string;
+    };
+    readonly severities: Readonly<Record<FindingSeverity, string>>;
+    readonly categories: Readonly<Record<FindingCategory, string>>;
+    readonly findingsSection: {
+      readonly heading: string;
+      readonly filterAllLabel: string;
+      readonly evidenceLabel: string;
+      readonly recommendationLabel: string;
+      readonly noEvidenceLabel: string;
+      readonly emptyFilterLabel: string;
+    };
+    readonly headersSection: {
+      readonly heading: string;
+      readonly presentLabel: string;
+      readonly missingLabel: string;
+    };
+    readonly expressSprint: {
+      readonly badge: string;
+      readonly title: string;
+      readonly priceBadge: string;
+      readonly subtitle: string;
+      readonly guarantees: readonly string[];
+      readonly checkoutCta: string;
+      readonly emailCta: string;
+      readonly copySummaryCta: string;
+      readonly copiedSummaryFeedback: string;
+      readonly copyShareUrlCta: string;
+      readonly copiedShareUrlFeedback: string;
+      readonly copyErrorFeedback: string;
+      readonly mailtoSubjectPrefix: string;
+    };
+    readonly errors: Readonly<Record<ScanErrorCode, string>>;
   };
   readonly demo: {
     readonly kicker: string;

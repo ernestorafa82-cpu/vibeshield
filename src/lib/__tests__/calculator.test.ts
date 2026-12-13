@@ -23,11 +23,14 @@ function createMockDictionary(locale: Locale): Dictionary {
       homeDescription: 'VibeShield',
       demoTitle: 'Demo',
       demoDescription: 'Demo',
+      scanTitle: 'Scan',
+      scanDescription: 'Scan',
     },
     nav: {
       howItWorks: 'How',
       calculator: 'Calc',
       demoXray: 'Demo',
+      liveScanner: 'Scan',
       diagnosticCta: 'Diag',
       demoBreadcrumbRoot: 'Home',
       demoBreadcrumbSection: 'Demo',
@@ -41,6 +44,7 @@ function createMockDictionary(locale: Locale): Dictionary {
       subtitle: 'Sub',
       primaryCta: 'Primary',
       secondaryCta: 'Secondary',
+      scanCta: 'Live Scan',
       pipelineCard: {
         title: 'Pipe',
         branch: 'main',
@@ -166,8 +170,83 @@ function createMockDictionary(locale: Locale): Dictionary {
       links: {
         home: 'H',
         demo: 'D',
+        scan: 'S',
         calculator: 'C',
         contact: 'C',
+      },
+    },
+    scan: {
+      eyebrow: 'Scan',
+      title: 'Scan',
+      subtitle: 'Sub',
+      inputLabel: 'URL',
+      inputPlaceholder: 'https://app.example.com',
+      submitButton: 'Scan',
+      scanningButton: 'Scanning...',
+      legalNote: 'Passive HTTP GET only',
+      loadingSteps: ['DNS', 'Headers', 'Bundles'],
+      scoreCard: {
+        heading: 'Score',
+        scoreLabel: 'Score',
+        gradeLabel: 'Grade',
+        finalUrlLabel: 'Final URL',
+        statusLabel: 'HTTP',
+        redirectsLabel: 'Redirects',
+        bundlesLabel: 'Bundles',
+        durationLabel: 'Duration',
+      },
+      severities: {
+        critical: 'Critical',
+        high: 'High',
+        medium: 'Medium',
+        low: 'Low',
+        pass: 'Pass',
+      },
+      categories: {
+        headers: 'Headers',
+        source_maps: 'Source Maps',
+        secrets: 'Secrets',
+        cookies: 'Cookies',
+        security_txt: 'security.txt',
+      },
+      findingsSection: {
+        heading: 'Findings',
+        filterAllLabel: 'All',
+        evidenceLabel: 'Evidence',
+        recommendationLabel: 'Recommendation',
+        noEvidenceLabel: 'None',
+        emptyFilterLabel: 'No findings',
+      },
+      headersSection: {
+        heading: 'Headers',
+        presentLabel: 'Present',
+        missingLabel: 'Missing',
+      },
+      expressSprint: {
+        badge: 'Express 24h',
+        title: 'Express 24h Hardening Sprint',
+        priceBadge: '$500 USD / 480 €',
+        subtitle: '24h PR',
+        guarantees: ['24h PR', '100% guarantee'],
+        checkoutCta: 'Pay $500',
+        emailCta: 'Email request',
+        copySummaryCta: 'Copy report',
+        copiedSummaryFeedback: 'Copied report',
+        copyShareUrlCta: 'Copy link',
+        copiedShareUrlFeedback: 'Copied link',
+        copyErrorFeedback: 'Copy error',
+        mailtoSubjectPrefix: '[VibeShield] Express 24h ($500)',
+      },
+      errors: {
+        INVALID_URL: 'Invalid URL',
+        INVALID_PROTOCOL: 'HTTPS only',
+        SSRF_BLOCKED: 'Blocked host',
+        DNS_RESOLUTION_FAILED: 'DNS failed',
+        TOO_MANY_REDIRECTS: 'Too many redirects',
+        UPSTREAM_TIMEOUT: 'Timeout',
+        UPSTREAM_UNREACHABLE: 'Unreachable',
+        RATE_LIMITED: 'Rate limited',
+        INVALID_REQUEST: 'Invalid request',
       },
     },
     demo: {
@@ -474,19 +553,27 @@ describe('getSiteConfig URL sanitization', () => {
     vi.unstubAllEnvs();
   });
 
-  it('rejects javascript:alert(1) and accepts https://cal.com/vibeshield', () => {
+  it('defaults to vibeshield.vercel.app and hola@velnea.es and sanitizes URLs & email', () => {
     vi.stubEnv('NEXT_PUBLIC_BOOKING_URL', 'javascript:alert(1)');
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'javascript:alert(1)');
+    vi.stubEnv('NEXT_PUBLIC_EXPRESS_CHECKOUT_URL', 'javascript:alert(1)');
+    vi.stubEnv('NEXT_PUBLIC_CONTACT_EMAIL', 'bad-email\r\nBcc:evil@x.com');
 
     const unsafeConfig = getSiteConfig();
     expect(unsafeConfig.bookingUrl).toBeNull();
-    expect(unsafeConfig.siteUrl).toBe('https://vibeshield.dev');
+    expect(unsafeConfig.expressCheckoutUrl).toBeNull();
+    expect(unsafeConfig.siteUrl).toBe('https://vibeshield.vercel.app');
+    expect(unsafeConfig.contactEmail).toBe('hola@velnea.es');
 
     vi.stubEnv('NEXT_PUBLIC_BOOKING_URL', 'https://cal.com/vibeshield');
-    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://vibeshield.dev');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://vibeshield.vercel.app');
+    vi.stubEnv('NEXT_PUBLIC_EXPRESS_CHECKOUT_URL', 'https://buy.stripe.com/test_500');
+    vi.stubEnv('NEXT_PUBLIC_CONTACT_EMAIL', 'ops@velnea.es');
 
     const safeConfig = getSiteConfig();
     expect(safeConfig.bookingUrl).toBe('https://cal.com/vibeshield');
-    expect(safeConfig.siteUrl).toBe('https://vibeshield.dev/');
+    expect(safeConfig.expressCheckoutUrl).toBe('https://buy.stripe.com/test_500');
+    expect(safeConfig.siteUrl).toBe('https://vibeshield.vercel.app/');
+    expect(safeConfig.contactEmail).toBe('ops@velnea.es');
   });
 });

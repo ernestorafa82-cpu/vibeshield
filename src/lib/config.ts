@@ -21,7 +21,7 @@ function sanitizeExternalUrl(rawUrl: string | undefined): string | null {
   }
 }
 
-const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+const EMAIL_PATTERN = /^[^\s@<>?&#/]+@[^\s@<>?&#/]+\.[^\s@<>?&#/]+$/;
 
 function sanitizeEmail(rawEmail: string | undefined): string | null {
   if (!rawEmail) {

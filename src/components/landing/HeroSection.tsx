@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Plus } from 'lucide-react';
+import { ArrowRight, Plus, ShieldCheck } from 'lucide-react';
 import { HeroCanvasScene } from '@/components/landing/HeroCanvasScene';
 import { SILK_EASE } from '@/components/motion/SilkReveal';
 import { useLocale } from '@/context/LocaleContext';
@@ -27,6 +27,7 @@ export function HeroSection() {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const demoHref = `/demo?lang=${locale}`;
+  const scanHref = `/scan?lang=${locale}`;
   const isHardened = mode === 'after';
 
   const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
@@ -378,6 +379,14 @@ export function HeroSection() {
               className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.06] px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-[#93C5FD] hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
             >
               <span>{hero.secondaryCta}</span>
+            </Link>
+
+            <Link
+              href={scanHref}
+              className="inline-flex items-center gap-2 rounded-full border border-[#93C5FD]/55 bg-[#1D4ED8]/25 px-7 py-3.5 text-sm font-semibold text-[#EEF5FF] backdrop-blur-md transition-all hover:border-[#93C5FD] hover:bg-[#1D4ED8]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
+            >
+              <ShieldCheck className="h-4 w-4 text-[#93C5FD]" aria-hidden="true" />
+              <span>{hero.scanCta}</span>
             </Link>
           </motion.div>
 

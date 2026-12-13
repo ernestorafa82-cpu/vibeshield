@@ -328,7 +328,7 @@ export const esDictionary: Dictionary = {
       'VibeShield by Velnea — Estudio técnico de auditoría, seguridad y estabilización de software.',
     rights: '© 2026 VibeShield · Velnea. Todos los derechos reservados.',
     noDatabaseNote:
-      'Sitio estático sin cookies de rastreo ni servidores intermedios.',
+      'Sin cookies de rastreo ni bases de datos que almacenen tus consultas.',
     links: {
       home: 'Inicio',
       demo: 'Expediente Demo',

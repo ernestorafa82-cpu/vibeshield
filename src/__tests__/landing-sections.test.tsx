@@ -65,6 +65,9 @@ describe('Landing sections', () => {
       const demoLink = screen.getByRole('link', { name: es.secondaryCta });
       expect(demoLink).toHaveAttribute('href', '/demo?lang=es');
 
+      const scanLink = screen.getByRole('link', { name: es.scanCta });
+      expect(scanLink).toHaveAttribute('href', '/scan?lang=es');
+
       const primaryButton = screen.getByRole('button', { name: es.primaryCta });
       fireEvent.click(primaryButton);
 
@@ -197,6 +200,9 @@ describe('Landing sections', () => {
     expect(
       screen.getAllByRole('link', { name: en.hero.secondaryCta })[0],
     ).toHaveAttribute('href', '/demo?lang=en');
+    expect(
+      screen.getAllByRole('link', { name: en.hero.scanCta })[0],
+    ).toHaveAttribute('href', '/scan?lang=en');
 
     expect(screen.getByText(en.problemSolution.problem.title)).toBeInTheDocument();
     expect(screen.getByText(en.problemSolution.solution.title)).toBeInTheDocument();

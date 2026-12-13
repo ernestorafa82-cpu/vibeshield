@@ -328,7 +328,7 @@ export const enDictionary: Dictionary = {
       'VibeShield by Velnea — Technical studio for software audits, security hardening, and codebase rescue.',
     rights: '© 2026 VibeShield · Velnea. All rights reserved.',
     noDatabaseNote:
-      'Static site with zero tracking cookies and zero intermediary servers.',
+      'Zero tracking cookies and zero databases storing your queries.',
     links: {
       home: 'Home',
       demo: 'Sample Dossier',

@@ -51,8 +51,8 @@ const DEFAULT_MAX_BYTES = 512 * 1024;
 const DEFAULT_MAX_BUNDLES = 3;
 const DEFAULT_MAX_REDIRECTS = 3;
 const MIN_HSTS_MAX_AGE = 15552000;
-const SCANNER_USER_AGENT =
-  'VibeShield-PassiveAudit/1.0 (+https://vibeshield.vercel.app/scan)';
+export const SCANNER_USER_AGENT =
+  'VibeShield-PassiveAudit/1.0 (+https://velnea.es)';
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 

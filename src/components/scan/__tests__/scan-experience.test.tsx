@@ -135,12 +135,12 @@ describe('scan-report helpers', () => {
 
   it('builds shareable URL, plain-text summary, and concise Express 24h mailto href', () => {
     const shareUrl = buildScanShareUrl(
-      'https://vibeshield.vercel.app/',
+      'https://velnea.es/',
       'https://acme.vercel.app/',
       'es',
     );
     expect(shareUrl).toBe(
-      'https://vibeshield.vercel.app/scan?url=https%3A%2F%2Facme.vercel.app%2F&lang=es',
+      'https://velnea.es/scan?url=https%3A%2F%2Facme.vercel.app%2F&lang=es',
     );
 
     const summary = buildScanSummaryText(SAMPLE_REPORT, dictionaries.es, 'es');
@@ -155,7 +155,7 @@ describe('scan-report helpers', () => {
       dictionaries.es,
       'es',
       'hola@velnea.es',
-      'https://vibeshield.vercel.app',
+      'https://velnea.es',
     );
     expect(mailtoHref.startsWith('mailto:hola@velnea.es?')).toBe(true);
 
@@ -174,6 +174,8 @@ describe('scan-report helpers', () => {
 
 describe('ScanExperience', () => {
   const originalCheckoutUrl = process.env.NEXT_PUBLIC_EXPRESS_CHECKOUT_URL;
+  const originalAuditCheckoutUrl = process.env.NEXT_PUBLIC_AUDIT_CHECKOUT_URL;
+  const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
   beforeEach(() => {
     mockSearchParams = new URLSearchParams();
@@ -181,6 +183,8 @@ describe('ScanExperience', () => {
     document.documentElement.lang = 'es';
     window.history.replaceState(null, '', '/scan');
     delete process.env.NEXT_PUBLIC_EXPRESS_CHECKOUT_URL;
+    delete process.env.NEXT_PUBLIC_AUDIT_CHECKOUT_URL;
+    delete process.env.NEXT_PUBLIC_SITE_URL;
   });
 
   afterEach(() => {
@@ -189,6 +193,16 @@ describe('ScanExperience', () => {
       delete process.env.NEXT_PUBLIC_EXPRESS_CHECKOUT_URL;
     } else {
       process.env.NEXT_PUBLIC_EXPRESS_CHECKOUT_URL = originalCheckoutUrl;
+    }
+    if (originalAuditCheckoutUrl === undefined) {
+      delete process.env.NEXT_PUBLIC_AUDIT_CHECKOUT_URL;
+    } else {
+      process.env.NEXT_PUBLIC_AUDIT_CHECKOUT_URL = originalAuditCheckoutUrl;
+    }
+    if (originalSiteUrl === undefined) {
+      delete process.env.NEXT_PUBLIC_SITE_URL;
+    } else {
+      process.env.NEXT_PUBLIC_SITE_URL = originalSiteUrl;
     }
   });
 
@@ -235,9 +249,18 @@ describe('ScanExperience', () => {
     expect(screen.getByText('420 ms')).toBeInTheDocument();
 
     // Header matrix
-    expect(screen.getByText('Content-Security-Policy')).toBeInTheDocument();
-    expect(screen.getByText('Strict-Transport-Security')).toBeInTheDocument();
-    expect(screen.getByText('X-Content-Type-Options')).toBeInTheDocument();
+    const scoreSection = screen.getByRole('region', {
+      name: SAMPLE_REPORT.finalUrl,
+    });
+    expect(
+      within(scoreSection).getByText('Content-Security-Policy'),
+    ).toBeInTheDocument();
+    expect(
+      within(scoreSection).getByText('Strict-Transport-Security'),
+    ).toBeInTheDocument();
+    expect(
+      within(scoreSection).getByText('X-Content-Type-Options'),
+    ).toBeInTheDocument();
 
     // Findings & severity filters
     expect(
@@ -373,9 +396,13 @@ describe('ScanExperience', () => {
 
     expect(screen.getByText('$500 USD / 480 €')).toBeInTheDocument();
 
+    const expressSection = screen.getByRole('region', {
+      name: dictionaries.es.scan.expressSprint.title,
+    });
+
     // Copy summary
     fireEvent.click(
-      screen.getByRole('button', {
+      within(expressSection).getByRole('button', {
         name: dictionaries.es.scan.expressSprint.copySummaryCta,
       }),
     );
@@ -384,13 +411,13 @@ describe('ScanExperience', () => {
         expect.stringContaining('58/100'),
       );
     });
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(within(expressSection).getByRole('status')).toHaveTextContent(
       dictionaries.es.scan.expressSprint.copiedSummaryFeedback,
     );
 
     // Copy share URL
     fireEvent.click(
-      screen.getByRole('button', {
+      within(expressSection).getByRole('button', {
         name: dictionaries.es.scan.expressSprint.copyShareUrlCta,
       }),
     );
@@ -399,7 +426,7 @@ describe('ScanExperience', () => {
         expect.stringContaining('/scan?url=https%3A%2F%2Facme.vercel.app'),
       );
     });
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(within(expressSection).getByRole('status')).toHaveTextContent(
       dictionaries.es.scan.expressSprint.copiedShareUrlFeedback,
     );
   });
@@ -421,6 +448,125 @@ describe('ScanExperience', () => {
     expect(
       screen.queryByRole('link', {
         name: dictionaries.es.scan.expressSprint.checkoutCta,
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows vercel.com, nextjs.org, and supabase.com example pills without vibeshield.vercel.app', () => {
+    renderScanExperience('es');
+
+    expect(screen.getByRole('button', { name: 'vercel.com' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'nextjs.org' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'supabase.com' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /vibeshield\.vercel\.app/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('uses window.location.origin for share URL when NEXT_PUBLIC_SITE_URL is unset and honors explicit NEXT_PUBLIC_SITE_URL', async () => {
+    mockSearchParams = new URLSearchParams('url=https://acme.vercel.app');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ ok: true, report: SAMPLE_REPORT }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    );
+
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: writeTextMock },
+    });
+
+    const { unmount } = renderScanExperience('es');
+
+    const shareButton = await screen.findByRole('button', {
+      name: dictionaries.es.scan.expressSprint.copyShareUrlCta,
+    });
+    fireEvent.click(shareButton);
+
+    await waitFor(() => {
+      expect(writeTextMock).toHaveBeenCalledWith(
+        `${window.location.origin}/scan?url=https%3A%2F%2Facme.vercel.app%2F&lang=es`,
+      );
+    });
+    unmount();
+
+    writeTextMock.mockClear();
+    process.env.NEXT_PUBLIC_SITE_URL = 'https://security.velnea.es';
+    renderScanExperience('es');
+
+    const explicitShareButton = await screen.findByRole('button', {
+      name: dictionaries.es.scan.expressSprint.copyShareUrlCta,
+    });
+    fireEvent.click(explicitShareButton);
+
+    await waitFor(() => {
+      expect(writeTextMock).toHaveBeenCalledWith(
+        'https://security.velnea.es/scan?url=https%3A%2F%2Facme.vercel.app%2F&lang=es',
+      );
+    });
+  });
+
+  it('renders secondary $149 audit checkout CTA only when NEXT_PUBLIC_AUDIT_CHECKOUT_URL is a valid http(s) URL', async () => {
+    mockSearchParams = new URLSearchParams('url=https://acme.vercel.app');
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async () =>
+        new Response(JSON.stringify({ ok: true, report: SAMPLE_REPORT }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+    );
+
+    process.env.NEXT_PUBLIC_EXPRESS_CHECKOUT_URL =
+      'https://buy.stripe.com/test_express500';
+    process.env.NEXT_PUBLIC_AUDIT_CHECKOUT_URL =
+      'https://buy.stripe.com/test_audit149';
+
+    const { unmount } = renderScanExperience('es');
+
+    const expressLink = await screen.findByRole('link', {
+      name: dictionaries.es.scan.expressSprint.checkoutCta,
+    });
+    const auditLink = screen.getByRole('link', {
+      name: dictionaries.es.scan.expressSprint.auditCheckoutCta,
+    });
+
+    expect(expressLink).toHaveAttribute(
+      'href',
+      'https://buy.stripe.com/test_express500',
+    );
+    expect(auditLink).toHaveAttribute(
+      'href',
+      'https://buy.stripe.com/test_audit149',
+    );
+    expect(auditLink).toHaveAttribute('target', '_blank');
+    expect(auditLink).toHaveAttribute('rel', 'noopener noreferrer');
+    unmount();
+
+    // Absent NEXT_PUBLIC_AUDIT_CHECKOUT_URL
+    delete process.env.NEXT_PUBLIC_AUDIT_CHECKOUT_URL;
+    const secondRender = renderScanExperience('es');
+    await screen.findByRole('link', {
+      name: dictionaries.es.scan.expressSprint.checkoutCta,
+    });
+    expect(
+      screen.queryByRole('link', {
+        name: dictionaries.es.scan.expressSprint.auditCheckoutCta,
+      }),
+    ).not.toBeInTheDocument();
+    secondRender.unmount();
+
+    // Unsafe javascript: URL must be rejected
+    process.env.NEXT_PUBLIC_AUDIT_CHECKOUT_URL = 'javascript:alert(1)';
+    renderScanExperience('es');
+    await screen.findByRole('link', {
+      name: dictionaries.es.scan.expressSprint.checkoutCta,
+    });
+    expect(
+      screen.queryByRole('link', {
+        name: dictionaries.es.scan.expressSprint.auditCheckoutCta,
       }),
     ).not.toBeInTheDocument();
   });
@@ -571,5 +717,33 @@ describe('ScanExperience', () => {
     expect(alertId.length).toBeGreaterThan(0);
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAttribute('aria-describedby', alertId);
+  });
+
+  it('renders QuickFixSnippetCard inside ScanExperience for missing headers and exposed source maps with jump link to ExpressSprintCta', async () => {
+    mockSearchParams = new URLSearchParams('url=https://acme.vercel.app');
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ ok: true, report: SAMPLE_REPORT }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+
+    renderScanExperience('es');
+
+    const quickFixRegion = await screen.findByRole('region', {
+      name: dictionaries.es.scan.quickFix.title,
+    });
+    expect(
+      within(quickFixRegion).getByText('Content-Security-Policy'),
+    ).toBeInTheDocument();
+    expect(
+      within(quickFixRegion).getByText(dictionaries.es.scan.quickFix.sourceMapsTag),
+    ).toBeInTheDocument();
+
+    const sprintJumpLink = within(quickFixRegion).getByRole('link', {
+      name: dictionaries.es.scan.quickFix.limitationCta,
+    });
+    expect(sprintJumpLink).toHaveAttribute('href', '#express-sprint-cta');
+    expect(document.getElementById('express-sprint-cta')).toBeInTheDocument();
   });
 });

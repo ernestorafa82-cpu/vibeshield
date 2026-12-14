@@ -133,7 +133,12 @@ describe('i18n dictionaries integrity', () => {
       expect(Object.keys(dict.scan.categories).sort()).toEqual([...categories].sort());
       expect(Object.keys(dict.scan.errors).sort()).toEqual([...errorCodes].sort());
       expect(dict.scan.expressSprint.priceBadge).toContain('500');
+      expect(dict.scan.expressSprint.auditCheckoutCta).toContain('149');
       expect(dict.scan.expressSprint.guarantees.length).toBeGreaterThanOrEqual(2);
+      expect(dict.scan.quickFix.tabs.next_config).toBe('next.config.ts');
+      expect(dict.scan.quickFix.tabs.vercel_json).toBe('vercel.json');
+      expect(dict.scan.quickFix.tabs.nginx_conf).toBe('nginx.conf');
+      expect(dict.scan.quickFix.limitationCta).toContain('500');
     }
   });
 });

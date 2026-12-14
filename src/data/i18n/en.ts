@@ -402,6 +402,7 @@ export const enDictionary: Dictionary = {
         '100% your code under mutual NDA · Zero monthly fees or proprietary lock-in',
       ],
       checkoutCta: 'Book Express 24h Sprint — $500',
+      auditCheckoutCta: 'Deep Repo Audit — $149',
       emailCta: 'Request 24h Sprint ($500 / 480 €) with this report',
       copySummaryCta: 'Copy technical report',
       copiedSummaryFeedback: 'Technical report copied to clipboard',
@@ -409,6 +410,32 @@ export const enDictionary: Dictionary = {
       copiedShareUrlFeedback: 'Shareable audit link copied to clipboard',
       copyErrorFeedback: 'Clipboard unavailable. Select and copy manually.',
       mailtoSubjectPrefix: '[VibeShield] Express 24h Hardening Sprint ($500 / 480 €)',
+    },
+    quickFix: {
+      eyebrow: 'QUICK-FIX GENERATOR · COPY & PASTE',
+      title: 'Drop-in hardening snippet for your stack',
+      subtitle:
+        'Ready-to-paste configuration tailored to close the missing HTTP security headers and exposed production source maps found in this scan.',
+      detectedPrefix: 'Detected:',
+      sourceMapsTag: 'Public source maps (.js.map)',
+      tabListLabel: 'Select configuration file for your stack',
+      tabs: {
+        next_config: 'next.config.ts',
+        vercel_json: 'vercel.json',
+        nginx_conf: 'nginx.conf',
+      },
+      copyButton: 'Copy snippet',
+      copiedFeedback: 'Snippet copied to clipboard',
+      copyErrorFeedback: 'Clipboard unavailable. Select and copy manually.',
+      cleanTitle: 'No pending header or source map quick fixes',
+      cleanDescription:
+        'All inspected HTTP security headers are active and no public production source maps were detected.',
+      cleanScopeNote:
+        'Passive scanning does not inspect private repository code. To verify RLS policies, billing logic, or API authorization, check the audit options below.',
+      limitationBadge: 'QUICK-FIX SCOPE LIMITATION',
+      limitationText:
+        'This snippet only hardens HTTP headers and hides browser source maps. It does not fix Supabase RLS policies, backend auth/IDOR flaws, rotation of exposed secrets, or Stripe webhook signature validation.',
+      limitationCta: 'Fix everything in the Express 24h Sprint — $500',
     },
     errors: {
       INVALID_URL: 'Enter a valid URL (for example, https://your-app.com).',

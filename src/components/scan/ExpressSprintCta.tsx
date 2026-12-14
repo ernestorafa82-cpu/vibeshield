@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -15,7 +15,7 @@ import {
   buildScanSummaryText,
 } from '@/components/scan/scan-report';
 import { useLocale } from '@/context/LocaleContext';
-import { getSiteConfig } from '@/lib/config';
+import { getSiteConfig, resolveClientSiteUrl } from '@/lib/config';
 import type { ScanReport } from '@/types/vibeshield';
 
 export interface ExpressSprintCtaProps {
@@ -23,6 +23,8 @@ export interface ExpressSprintCtaProps {
 }
 
 type CopyFeedbackState = 'idle' | 'summary' | 'share' | 'error';
+
+const subscribeNoop = () => () => {};
 
 /**
  * High-conversion deep-navy Express 24h Hardening Sprint CTA card ($500 USD / 480 €).
@@ -33,6 +35,12 @@ export function ExpressSprintCta({ report }: ExpressSprintCtaProps) {
   const [copyFeedback, setCopyFeedback] = useState<CopyFeedbackState>('idle');
 
   const config = getSiteConfig();
+  const runtimeOrigin = useSyncExternalStore(
+    subscribeNoop,
+    () => (typeof window !== 'undefined' ? window.location.origin : null),
+    () => null,
+  );
+  const effectiveSiteUrl = resolveClientSiteUrl(config, runtimeOrigin);
 
   const summaryText = useMemo(
     () => buildScanSummaryText(report, dict, locale),
@@ -42,11 +50,11 @@ export function ExpressSprintCta({ report }: ExpressSprintCtaProps) {
   const shareUrl = useMemo(
     () =>
       buildScanShareUrl(
-        config.siteUrl,
+        effectiveSiteUrl,
         report.finalUrl || report.targetUrl,
         locale,
       ),
-    [config.siteUrl, report.finalUrl, report.targetUrl, locale],
+    [effectiveSiteUrl, report.finalUrl, report.targetUrl, locale],
   );
 
   const mailtoHref = useMemo(
@@ -56,9 +64,9 @@ export function ExpressSprintCta({ report }: ExpressSprintCtaProps) {
         dict,
         locale,
         config.contactEmail,
-        config.siteUrl,
+        effectiveSiteUrl,
       ),
-    [report, dict, locale, config.contactEmail, config.siteUrl],
+    [report, dict, locale, config.contactEmail, effectiveSiteUrl],
   );
 
   const copyToClipboard = async (
@@ -93,8 +101,9 @@ export function ExpressSprintCta({ report }: ExpressSprintCtaProps) {
 
   return (
     <section
+      id="express-sprint-cta"
       aria-labelledby="express-sprint-heading"
-      className="bg-navy-pinstripe ice-shimmer-top overflow-hidden rounded-[28px] border border-[#93C5FD]/30 p-6 text-white shadow-luxury-dark sm:p-8 lg:p-10"
+      className="bg-navy-pinstripe ice-shimmer-top scroll-mt-28 overflow-hidden rounded-[28px] border border-[#93C5FD]/30 p-6 text-white shadow-luxury-dark sm:p-8 lg:p-10"
     >
       <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
         <div className="space-y-5 lg:col-span-7">
@@ -159,6 +168,18 @@ export function ExpressSprintCta({ report }: ExpressSprintCtaProps) {
             <span>{expressSprint.emailCta}</span>
           </a>
 
+          {config.auditCheckoutUrl ? (
+            <a
+              href={config.auditCheckoutUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-[#93C5FD]/50 bg-[#0E2244]/60 px-5 py-3 text-center text-sm font-semibold text-[#DBEAFE] transition-colors hover:border-[#93C5FD] hover:bg-[#1A3B75]/75 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD]"
+            >
+              <span>{expressSprint.auditCheckoutCta}</span>
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
+          ) : null}
+
           <div className="grid gap-2.5 pt-1 sm:grid-cols-2">
             <button
               type="button"
@@ -190,6 +211,7 @@ export function ExpressSprintCta({ report }: ExpressSprintCtaProps) {
           <div
             role="status"
             aria-live="polite"
+            aria-label={expressSprint.copySummaryCta}
             className="min-h-[1.25rem] text-center text-xs text-[#DBEAFE]"
           >
             {statusMessage}

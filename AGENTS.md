@@ -1,7 +1,7 @@
 # AGENTS.md — Reglas de Arquitectura y Calidad (`vibeshield`)
 
 ## 1. Propósito y Stack
-- **Producto:** VibeShield by Velnea (`https://vibeshield.vercel.app`) — estudio técnico bilingüe (ES/EN) de auditoría pasiva, seguridad y estabilización de aplicaciones web y móviles generadas con IA.
+- **Producto:** VibeShield by Velnea (`velnea.es` / despliegue Vercel configurado por el usuario) — estudio técnico bilingüe (ES/EN) de auditoría pasiva, seguridad y estabilización de aplicaciones web y móviles generadas con IA.
 - **Stack:** Next.js 16 (App Router, Turbopack), React 19, TypeScript 5.9 (`strict: true`), Tailwind CSS v4, Three.js (`HeroCanvasScene`), Framer Motion y Vitest + Testing Library.
 
 ## 2. Fronteras de Arquitectura (Invariantes Obligatorios)
@@ -15,7 +15,7 @@
    - Ningún secreto o cookie observado en bundles públicos puede devolverse sin enmascarar mediante `redactSecret()` (y en `Set-Cookie` solo se reportan nombres de cookie, jamás valores).
 3. **Cero Secretos y Configuración Sanitizada:**
    - Prohibido commitear archivos `.env` o `.env.*` (excepto `.env.example` con valores públicos/placeholders).
-   - Toda URL externa leída de entorno (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BOOKING_URL`, `NEXT_PUBLIC_EXPRESS_CHECKOUT_URL`) y correo (`NEXT_PUBLIC_CONTACT_EMAIL`) debe pasar por los sanitizadores de `src/lib/config.ts`.
+   - Toda URL externa leída de entorno (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BOOKING_URL`, `NEXT_PUBLIC_EXPRESS_CHECKOUT_URL`, `NEXT_PUBLIC_AUDIT_CHECKOUT_URL`) y correo (`NEXT_PUBLIC_CONTACT_EMAIL`) debe pasar por los sanitizadores de `src/lib/config.ts`.
 4. **Paridad Bilingüe y Accesibilidad WCAG 2.2 AA:**
    - `src/data/i18n/es.ts` y `src/data/i18n/en.ts` deben mantener paridad recursiva exacta de claves y cero cadenas vacías (verificado automáticamente por `src/data/__tests__/data-integrity.test.ts`).
    - En rutas secundarias sobre lienzo claro (`/demo`, `/scan`), `Navbar` debe forzar siempre la píldora flotante oscura (`showFloatingPill`) y mantener ratios de contraste `>= 4.5:1`.

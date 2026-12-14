@@ -69,9 +69,11 @@ export interface QuoteModalFormValues {
 export interface SiteConfig {
   readonly brandName: string;
   readonly siteUrl: string;
+  readonly hasExplicitSiteUrl: boolean;
   readonly contactEmail: string;
   readonly bookingUrl: string | null;
   readonly expressCheckoutUrl: string | null;
+  readonly auditCheckoutUrl: string | null;
   readonly defaultLocale: Locale;
 }
 
@@ -140,6 +142,32 @@ export interface ScanReport {
   readonly inspectedBundles: readonly string[];
   readonly headers: readonly ScanHeaderSummary[];
   readonly securityTxtFound: boolean;
+}
+
+export type QuickFixTargetId = 'next_config' | 'vercel_json' | 'nginx_conf';
+
+export type QuickFixCheckId =
+  | 'header-csp'
+  | 'header-hsts'
+  | 'header-frame'
+  | 'header-nosniff'
+  | 'header-referrer'
+  | 'header-permissions'
+  | 'source-maps';
+
+export interface QuickFixSnippet {
+  readonly target: QuickFixTargetId;
+  readonly filename: string;
+  readonly language: 'typescript' | 'json' | 'nginx';
+  readonly code: string;
+}
+
+export interface QuickFixBundle {
+  readonly hasIssues: boolean;
+  readonly missingCheckIds: readonly QuickFixCheckId[];
+  readonly missingHeaderNames: readonly string[];
+  readonly hasExposedSourceMaps: boolean;
+  readonly snippets: readonly QuickFixSnippet[];
 }
 
 export type ScanErrorCode =
@@ -373,6 +401,7 @@ export interface Dictionary {
       readonly subtitle: string;
       readonly guarantees: readonly string[];
       readonly checkoutCta: string;
+      readonly auditCheckoutCta: string;
       readonly emailCta: string;
       readonly copySummaryCta: string;
       readonly copiedSummaryFeedback: string;
@@ -380,6 +409,24 @@ export interface Dictionary {
       readonly copiedShareUrlFeedback: string;
       readonly copyErrorFeedback: string;
       readonly mailtoSubjectPrefix: string;
+    };
+    readonly quickFix: {
+      readonly eyebrow: string;
+      readonly title: string;
+      readonly subtitle: string;
+      readonly detectedPrefix: string;
+      readonly sourceMapsTag: string;
+      readonly tabListLabel: string;
+      readonly tabs: Readonly<Record<QuickFixTargetId, string>>;
+      readonly copyButton: string;
+      readonly copiedFeedback: string;
+      readonly copyErrorFeedback: string;
+      readonly cleanTitle: string;
+      readonly cleanDescription: string;
+      readonly cleanScopeNote: string;
+      readonly limitationBadge: string;
+      readonly limitationText: string;
+      readonly limitationCta: string;
     };
     readonly errors: Readonly<Record<ScanErrorCode, string>>;
   };

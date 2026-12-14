@@ -402,6 +402,7 @@ export const esDictionary: Dictionary = {
         'Código 100 % tuyo bajo NDA · Cero cuotas mensuales ni dependencias propietarias',
       ],
       checkoutCta: 'Contratar Sprint Express 24h — $500',
+      auditCheckoutCta: 'Auditoría Profunda de Repo — $149',
       emailCta: 'Solicitar Sprint 24h ($500 / 480 €) con este informe',
       copySummaryCta: 'Copiar informe técnico',
       copiedSummaryFeedback: 'Informe técnico copiado al portapapeles',
@@ -409,6 +410,32 @@ export const esDictionary: Dictionary = {
       copiedShareUrlFeedback: 'Enlace compartible copiado al portapapeles',
       copyErrorFeedback: 'No se pudo copiar automáticamente. Selecciónalo manualmente.',
       mailtoSubjectPrefix: '[VibeShield] Express 24h Hardening Sprint ($500 / 480 €)',
+    },
+    quickFix: {
+      eyebrow: 'GENERADOR DE PARCHES · COPIAR Y PEGAR',
+      title: 'Parche rápido generado para tu stack',
+      subtitle:
+        'Snippet listo para aplicar en tu repositorio y cerrar las cabeceras HTTP ausentes y los source maps públicos detectados en este escaneo.',
+      detectedPrefix: 'Detectado:',
+      sourceMapsTag: 'Source maps públicos (.js.map)',
+      tabListLabel: 'Selecciona el archivo de configuración de tu stack',
+      tabs: {
+        next_config: 'next.config.ts',
+        vercel_json: 'vercel.json',
+        nginx_conf: 'nginx.conf',
+      },
+      copyButton: 'Copiar snippet',
+      copiedFeedback: 'Snippet copiado al portapapeles',
+      copyErrorFeedback: 'No se pudo copiar automáticamente. Selecciónalo manualmente.',
+      cleanTitle: 'Sin parches de cabeceras o source maps pendientes',
+      cleanDescription:
+        'Todas las cabeceras de seguridad inspeccionadas están activas y no se detectaron source maps expuestos en el despliegue público.',
+      cleanScopeNote:
+        'La inspección pasiva no evalúa tu repositorio interno. Si necesitas validar RLS, lógica de pagos o permisos de API, revisa las opciones de auditoría abajo.',
+      limitationBadge: 'ALCANCE DEL PARCHE RÁPIDO',
+      limitationText:
+        'Este snippet solo blinda cabeceras HTTP y oculta source maps en el navegador. No corrige políticas RLS de Supabase, fallos de auth/IDOR en backend, rotación de secretos expuestos ni validación de webhooks de Stripe.',
+      limitationCta: 'Cerrar todo en el Sprint Express 24h — $500',
     },
     errors: {
       INVALID_URL: 'Introduce una URL válida (por ejemplo, https://tu-app.com).',

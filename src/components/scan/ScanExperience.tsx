@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { ExpressSprintCta } from '@/components/scan/ExpressSprintCta';
+import { QuickFixSnippetCard } from '@/components/scan/QuickFixSnippetCard';
 import { ScanFindingsList } from '@/components/scan/ScanFindingsList';
 import { ScanScoreCard } from '@/components/scan/ScanScoreCard';
 import { normalizeUserUrlInput } from '@/components/scan/scan-report';
@@ -34,7 +35,7 @@ interface ScanErrorState {
 }
 
 const EXAMPLE_URLS: readonly string[] = [
-  'https://vibeshield.vercel.app',
+  'https://vercel.com',
   'https://nextjs.org',
   'https://supabase.com',
 ];
@@ -386,12 +387,13 @@ export function ScanExperience() {
 
       {status === 'success' && report ? (
         <div className="space-y-8">
-          <ExpressSprintCta report={report} />
           <ScanScoreCard report={report} />
+          <QuickFixSnippetCard report={report} />
           <ScanFindingsList
             findings={report.findings}
             severityCounts={report.severityCounts}
           />
+          <ExpressSprintCta report={report} />
         </div>
       ) : null}
     </div>

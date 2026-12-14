@@ -15,6 +15,7 @@ vi.mock('node:https', () => ({
 }));
 
 import {
+  SCANNER_USER_AGENT,
   ScanError,
   assertSafePublicHttpsUrl,
   calculateScanScoreAndGrade,
@@ -459,6 +460,25 @@ describe('calculateScanScoreAndGrade', () => {
 });
 
 describe('scanTargetUrl', () => {
+  it('uses velnea.es in SCANNER_USER_AGENT and sends it in fetchFn requests', async () => {
+    expect(SCANNER_USER_AGENT).toContain('+https://velnea.es');
+    expect(SCANNER_USER_AGENT).not.toContain('vibeshield.vercel.app');
+
+    const fetchFn = vi.fn<typeof fetch>(async () =>
+      createMockResponse('<html><body>OK</body></html>', { status: 200 }),
+    );
+
+    await scanTargetUrl('https://ua-check.example.com', {
+      dnsLookup: PUBLIC_DNS_LOOKUP,
+      fetchFn,
+    });
+
+    expect(fetchFn).toHaveBeenCalled();
+    const firstCallInit = fetchFn.mock.calls[0]?.[1];
+    const headers = new Headers(firstCallInit?.headers);
+    expect(headers.get('user-agent')).toBe(SCANNER_USER_AGENT);
+  });
+
   it('blocks redirects pointing to private networks', async () => {
     const fetchFn = vi.fn<typeof fetch>().mockResolvedValueOnce(
       createMockResponse('', {

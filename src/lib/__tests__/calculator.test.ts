@@ -11,7 +11,7 @@ import {
   resolveInitialModules,
   resolveInitialStack,
 } from '@/lib/calculator';
-import { getSiteConfig } from '@/lib/config';
+import { getSiteConfig, resolveClientSiteUrl } from '@/lib/config';
 import { RECOMMENDED_PACK_IDS } from '@/data/modules';
 import type { Dictionary, Locale, ModuleId } from '@/types/vibeshield';
 
@@ -229,6 +229,7 @@ function createMockDictionary(locale: Locale): Dictionary {
         subtitle: '24h PR',
         guarantees: ['24h PR', '100% guarantee'],
         checkoutCta: 'Pay $500',
+        auditCheckoutCta: 'Deep Repo Audit — $149',
         emailCta: 'Email request',
         copySummaryCta: 'Copy report',
         copiedSummaryFeedback: 'Copied report',
@@ -236,6 +237,28 @@ function createMockDictionary(locale: Locale): Dictionary {
         copiedShareUrlFeedback: 'Copied link',
         copyErrorFeedback: 'Copy error',
         mailtoSubjectPrefix: '[VibeShield] Express 24h ($500)',
+      },
+      quickFix: {
+        eyebrow: 'Quick Fix',
+        title: 'Quick Fix',
+        subtitle: 'Snippet',
+        detectedPrefix: 'Detected:',
+        sourceMapsTag: 'Source maps',
+        tabListLabel: 'Config target',
+        tabs: {
+          next_config: 'next.config.ts',
+          vercel_json: 'vercel.json',
+          nginx_conf: 'nginx.conf',
+        },
+        copyButton: 'Copy',
+        copiedFeedback: 'Copied',
+        copyErrorFeedback: 'Error',
+        cleanTitle: 'Clean',
+        cleanDescription: 'No issues',
+        cleanScopeNote: 'Scope note',
+        limitationBadge: 'Limitation',
+        limitationText: 'Supabase RLS, auth/IDOR, secrets, Stripe webhooks',
+        limitationCta: 'Express 24h Sprint — $500',
       },
       errors: {
         INVALID_URL: 'Invalid URL',
@@ -553,27 +576,63 @@ describe('getSiteConfig URL sanitization', () => {
     vi.unstubAllEnvs();
   });
 
-  it('defaults to vibeshield.vercel.app and hola@velnea.es and sanitizes URLs & email', () => {
+  it('defaults to velnea.es and hola@velnea.es and sanitizes URLs & email', () => {
     vi.stubEnv('NEXT_PUBLIC_BOOKING_URL', 'javascript:alert(1)');
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'javascript:alert(1)');
     vi.stubEnv('NEXT_PUBLIC_EXPRESS_CHECKOUT_URL', 'javascript:alert(1)');
+    vi.stubEnv('NEXT_PUBLIC_AUDIT_CHECKOUT_URL', 'javascript:alert(1)');
     vi.stubEnv('NEXT_PUBLIC_CONTACT_EMAIL', 'bad-email\r\nBcc:evil@x.com');
 
     const unsafeConfig = getSiteConfig();
     expect(unsafeConfig.bookingUrl).toBeNull();
     expect(unsafeConfig.expressCheckoutUrl).toBeNull();
-    expect(unsafeConfig.siteUrl).toBe('https://vibeshield.vercel.app');
+    expect(unsafeConfig.auditCheckoutUrl).toBeNull();
+    expect(unsafeConfig.siteUrl).toBe('https://velnea.es');
+    expect(unsafeConfig.hasExplicitSiteUrl).toBe(false);
     expect(unsafeConfig.contactEmail).toBe('hola@velnea.es');
 
     vi.stubEnv('NEXT_PUBLIC_BOOKING_URL', 'https://cal.com/vibeshield');
-    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://vibeshield.vercel.app');
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://velnea.es');
     vi.stubEnv('NEXT_PUBLIC_EXPRESS_CHECKOUT_URL', 'https://buy.stripe.com/test_500');
+    vi.stubEnv('NEXT_PUBLIC_AUDIT_CHECKOUT_URL', 'https://buy.stripe.com/test_149');
     vi.stubEnv('NEXT_PUBLIC_CONTACT_EMAIL', 'ops@velnea.es');
 
     const safeConfig = getSiteConfig();
     expect(safeConfig.bookingUrl).toBe('https://cal.com/vibeshield');
     expect(safeConfig.expressCheckoutUrl).toBe('https://buy.stripe.com/test_500');
-    expect(safeConfig.siteUrl).toBe('https://vibeshield.vercel.app/');
+    expect(safeConfig.auditCheckoutUrl).toBe('https://buy.stripe.com/test_149');
+    expect(safeConfig.siteUrl).toBe('https://velnea.es/');
+    expect(safeConfig.hasExplicitSiteUrl).toBe(true);
     expect(safeConfig.contactEmail).toBe('ops@velnea.es');
+  });
+
+  it('resolves client site URL prioritizing explicit config and sanitizing runtimeOrigin', () => {
+    expect(
+      resolveClientSiteUrl(
+        { siteUrl: 'https://velnea.es/', hasExplicitSiteUrl: true },
+        'https://preview.velnea.es',
+      ),
+    ).toBe('https://velnea.es/');
+
+    expect(
+      resolveClientSiteUrl(
+        { siteUrl: 'https://velnea.es', hasExplicitSiteUrl: false },
+        'https://preview.velnea.es/scan?u=https://example.com',
+      ),
+    ).toBe('https://preview.velnea.es');
+
+    expect(
+      resolveClientSiteUrl(
+        { siteUrl: 'https://velnea.es', hasExplicitSiteUrl: false },
+        'javascript:alert(1)',
+      ),
+    ).toBe('https://velnea.es');
+
+    expect(
+      resolveClientSiteUrl(
+        { siteUrl: 'https://velnea.es', hasExplicitSiteUrl: false },
+        null,
+      ),
+    ).toBe('https://velnea.es');
   });
 });
